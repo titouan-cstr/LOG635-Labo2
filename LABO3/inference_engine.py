@@ -99,15 +99,22 @@ class CrimeInference:
         for person in self.persons:
             # Mustar est une personne = Personne(Mustard)
             self.clauses.append(expr(self.personne_clause.format(person)))
+
+        # Connaissances de base propres au scénario : les marques au cou
+        # indiquent un étranglement, causé ici par la Corde.
+        self.clauses.append(expr('Arme_Methode(Corde,Etranglement)'))
+        self.clauses.append(expr('Indice_Methode(MarqueCou,Etranglement)'))
     
     # Expressions dans la logique du premier ordre permettant de déduire les caractéristiques du meurtre
     def inference_rules(self):
         # Determine la piece du crime
         self.clauses.append(expr('EstMort(x) & Personne_Piece(x, y) ==> PieceCrime(y)'))
 
-        # Determiner l'arme du crime
-        self.clauses.append(expr('PieceCrime(x) & Arme(y) & Piece_Arme(y, x) ==> ArmeCrime(y)'))
-        self.clauses.append(expr("EstMort(x) & MarqueCou(x) ==> ArmeCrime(Corde)"))
+        # L'indice et la méthode permettent d'inférer l'arme sans prendre
+        # automatiquement toutes les armes présentes dans la pièce du crime.
+        self.clauses.append(expr(
+            'EstMort(x) & MarqueCou(x) & Indice_Methode(MarqueCou,m) & Arme_Methode(a,m) ==> ArmeCrime(a)'))
+        self.clauses.append(expr('ArmeCrime(a) & Arme_Methode(a,m) ==> MethodeCrime(m)'))
 
         # Si la personne est morte alors elle est la victime et ce n'est pas un suicide
         self.clauses.append(expr('EstMort(x) ==> Victime(x)'))
@@ -115,17 +122,20 @@ class CrimeInference:
         # Si la personne est morte alors elle est innocente et ce n'est pas un suicide
         self.clauses.append(expr('EstMort(x) ==> Innocent(x)'))
 
-        # Si la personne est vivante et était dans une pièce
-        # qui ne contient pas l'arme du crime, alors elle est innocente
+        # Une personne vivante située ailleurs à l'heure du crime a un alibi.
         self.clauses.append(expr(
-            'EstVivant(p) & UneHeureApresCrime(h1) & Personne_Piece_Heure(p,r2,h1) & PieceCrime(r1)'
-            ' & PieceDifferente(r1,r2) & ArmeCrime(a1) & Arme_Piece(a2,r2) & ArmeDifferente(a1,a2) ==> Innocent(p)'))
+            'EstVivant(p) & HeureCrime(h) & Personne_Piece_Heure(p,r2,h) & PieceCrime(r1)'
+            ' & PieceDifferente(r1,r2) ==> Innocent(p)'))
 
-        # Si la personne se trouvait dans une piece qui contient l'arme
-        # qui a tué la victime une heure après le meurtre alors elle est suspecte
+        # Une personne vivante retrouvée avec l'arme du crime après le meurtre
+        # est suspecte si elle est dans une pièce autre que la scène du crime.
         self.clauses.append(expr(
             'EstVivant(p) & UneHeureApresCrime(h1) & Personne_Piece_Heure(p,r2,h1) & PieceCrime(r1)'
             ' & PieceDifferente(r1,r2) & ArmeCrime(a) & Arme_Piece(a,r2) ==> Suspect(p)'))
+
+        # Parmi les suspects, celui qui était sur la scène à l'heure du crime est le meurtrier.
+        self.clauses.append(expr(
+            'Suspect(p) & PieceCrime(r) & HeureCrime(h) & Personne_Piece_Heure(p,r,h) ==> Meurtrier(p)'))
 
     # Ajouter des clauses, c'est-à-dire des faits, à la base de connaissances
     def add_clause(self, clause_string):
@@ -155,6 +165,13 @@ class CrimeInference:
         else:
             return result[x]
 
+    def get_crime_method(self):
+        result = self.crime_kb.ask(expr('MethodeCrime(x)'))
+        if not result:
+            return result
+        else:
+            return result[x]
+
     # Demander à la base de connaissances l'heure du meurtre
     def get_crime_hour(self):
         result = self.crime_kb.ask(expr('HeureCrime(x)'))
@@ -178,6 +195,13 @@ class CrimeInference:
         else:
             return result[x]
 
+    def get_culprit(self):
+        result = self.crime_kb.ask(expr('Meurtrier(x)'))
+        if not result:
+            return result
+        else:
+            return result[x]
+
     # Demander à la base de connaissances la liste d'innocents
     def get_innocent(self):
         result = list(fol_bc_ask(self.crime_kb, expr('Innocent(x)')))
@@ -187,3 +211,26 @@ class CrimeInference:
             if not res.__contains__(elt[x]):
                 res.append(elt[x])
         return res
+
+    def get_final_conclusion(self):
+        """Retourne la conclusion demandée, ou False si les faits sont incomplets."""
+        culprit = self.get_culprit()
+        victim = self.get_victim()
+        room = self.get_crime_room()
+        weapon = self.get_crime_weapon()
+        hour = self.get_crime_hour()
+
+        if any(value is False for value in (culprit, victim, room, weapon, hour)):
+            return False
+
+        culprit = str(culprit)
+        victim = str(victim)
+        room = str(room)
+        weapon = str(weapon)
+
+        room_article = "la" if room in {"Cuisine", "Chambre", "Veranda"} else "le"
+        weapon_article = "une" if weapon in {"Corde", "Cle", "Matraque"} else "un"
+        return (
+            f"{DISPLAY_NAMES[culprit]} a tué {DISPLAY_NAMES[victim]} dans {room_article} "
+            f"{DISPLAY_NAMES[room]} avec {weapon_article} {DISPLAY_NAMES[weapon]} à {hour}h"
+        )
