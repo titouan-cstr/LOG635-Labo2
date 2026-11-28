@@ -1,22 +1,32 @@
 %start S
 
-S[SEM=<Personne_Piece(?vp,?pp)>] -> VP[SEM=?vp] PP[SEM = ?pp]
-VP[SEM=?n] -> N[SEM=?n] Pron Vt | N[SEM=?n] V
-N[SEM=?np] -> Nprop[SEM=?np]
+# Grammaire : position actuelle d'une personne -> Personne_Piece(Personne, Piece)
+S[SEM=<Personne_Piece(?vp,?pp)>] -> VP[SEM=?vp] PP[SEM=?pp]
+VP[SEM=?n] -> Nprop[SEM=?n] Pron Vt | Nprop[SEM=?n] V
 Pron -> 'se'
-Vt -> 'trouve' 
+Vt -> 'trouve'
 V -> 'est'
-PP[SEM=?vp] -> Prep Det N[SEM = ?vp]
+
+PP[SEM=?p] -> Prep Det Npiece[SEM=?p]
+PP[SEM=?p] -> PrepAu NpieceMasc[SEM=?p]
 Prep -> 'dans'
+PrepAu -> 'au'
 Det -> 'le' | 'la'
 
-N[SEM=<Cuisine>] -> 'cuisine'
-N[SEM=<Salon>] -> 'salon'
-N[SEM=<Bureau>] -> 'bureau'
-N[SEM=<Garage>] -> 'garage'
+Npiece[SEM=<Cuisine>] -> 'cuisine' | 'Cuisine'
+Npiece[SEM=<Salon>] -> 'salon' | 'Salon'
+Npiece[SEM=<Bureau>] -> 'bureau' | 'Bureau'
+Npiece[SEM=<Chambre>] -> 'chambre' | 'Chambre'
+Npiece[SEM=<Cave>] -> 'cave' | 'Cave'
+Npiece[SEM=<Veranda>] -> 'veranda' | 'véranda' | 'Veranda' | 'Véranda'
 
-Nprop[SEM=<Mustard>] -> 'Mustard'
-Nprop[SEM=<Peacock>] -> 'Peacock'
-Nprop[SEM=<Scarlet>] -> 'Scarlet'
-Nprop[SEM=<Plum>] -> 'Plum'
-Nprop[SEM=<White>] -> 'White'
+NpieceMasc[SEM=<Salon>] -> 'salon' | 'Salon'
+NpieceMasc[SEM=<Bureau>] -> 'bureau' | 'Bureau'
+
+Nprop[SEM=<Black>] -> 'Black' | 'black' | 'Monsieur' 'Black' | 'monsieur' 'black'
+Nprop[SEM=<Moutarde>] -> 'Moutarde' | 'moutarde' | 'Colonel' 'Moutarde' | 'colonel' 'moutarde'
+Nprop[SEM=<Rose>] -> 'Rose' | 'rose' | 'Mademoiselle' 'Rose' | 'mademoiselle' 'rose'
+Nprop[SEM=<Violet>] -> 'Violet' | 'violet' | 'Professeur' 'Violet' | 'professeur' 'violet'
+Nprop[SEM=<Pervenche>] -> 'Pervenche' | 'pervenche' | 'Madame' 'Pervenche' | 'madame' 'pervenche'
+Nprop[SEM=<Olive>] -> 'Olive' | 'olive' | 'Docteur' 'Olive' | 'docteur' 'olive'
+Nprop[SEM=<Leblanc>] -> 'Leblanc' | 'leblanc' | 'Madame' 'Leblanc' | 'madame' 'leblanc'

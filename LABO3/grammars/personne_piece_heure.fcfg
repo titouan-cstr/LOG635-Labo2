@@ -1,35 +1,47 @@
 %start S
 
-S[SEM=<Personne_Piece_Heure(?n, ?p, ?h)>] -> VP[SEM=?n] PP[SEM=?p] Prep Nh[SEM=?h]
-VP[SEM=?n] -> N[SEM=?n] Pron Vt | N[SEM=?n] V
-N[SEM=?np] -> Nprop[SEM=?np]
+# Grammaire : présence horodatée d'une personne -> Personne_Piece_Heure(Personne, Piece, Heure)
+S[SEM=<Personne_Piece_Heure(?n, ?p, ?h)>] -> VP[SEM=?n] PP[SEM=?p] PrepH Nh[SEM=?h]
+VP[SEM=?n] -> Nprop[SEM=?n] Pron Vt | Nprop[SEM=?n] V
 Pron -> 'se'
-Vt -> 'trouvait'
-V -> 'était'
+Vt -> 'trouvait' | 'trouve'
+V -> 'était' | 'etait' | 'est'
+
 PP[SEM=?p] -> Prep Det Npiece[SEM=?p]
-Prep -> 'dans' | 'à'
+PP[SEM=?p] -> PrepAu NpieceMasc[SEM=?p]
+Prep -> 'dans'
+PrepAu -> 'au'
+PrepH -> 'à' | 'a'
 Det -> 'le' | 'la'
 
-Npiece[SEM=<Cuisine>] -> 'cuisine'
-Npiece[SEM=<Salon>] -> 'salon'
-Npiece[SEM=<Bureau>] -> 'bureau'
-Npiece[SEM=<Garage>] -> 'garage'
+Npiece[SEM=<Cuisine>] -> 'cuisine' | 'Cuisine'
+Npiece[SEM=<Salon>] -> 'salon' | 'Salon'
+Npiece[SEM=<Bureau>] -> 'bureau' | 'Bureau'
+Npiece[SEM=<Chambre>] -> 'chambre' | 'Chambre'
+Npiece[SEM=<Cave>] -> 'cave' | 'Cave'
+Npiece[SEM=<Veranda>] -> 'veranda' | 'véranda' | 'Veranda' | 'Véranda'
 
-Nprop[SEM=<Mustard>] -> 'Mustard'
-Nprop[SEM=<Peacock>] -> 'Peacock'
-Nprop[SEM=<Scarlet>] -> 'Scarlet'
-Nprop[SEM=<Plum>] -> 'Plum'
-Nprop[SEM=<White>] -> 'White'
+NpieceMasc[SEM=<Salon>] -> 'salon' | 'Salon'
+NpieceMasc[SEM=<Bureau>] -> 'bureau' | 'Bureau'
 
-Nh[SEM=<1>] -> '1h' | '1h00'
-Nh[SEM=<2>] -> '2h' | '2h00'
-Nh[SEM=<3>] -> '3h' | '3h00'
-Nh[SEM=<4>] -> '4h' | '4h00'
-Nh[SEM=<5>] -> '5h' | '5h00'
-Nh[SEM=<6>] -> '6h' | '6h00'
-Nh[SEM=<7>] -> '7h' | '7h00'
-Nh[SEM=<8>] -> '8h' | '8h00'
-Nh[SEM=<9>] -> '9h' | '9h00'
+Nprop[SEM=<Black>] -> 'Black' | 'black' | 'Monsieur' 'Black' | 'monsieur' 'black'
+Nprop[SEM=<Moutarde>] -> 'Moutarde' | 'moutarde' | 'Colonel' 'Moutarde' | 'colonel' 'moutarde'
+Nprop[SEM=<Rose>] -> 'Rose' | 'rose' | 'Mademoiselle' 'Rose' | 'mademoiselle' 'rose'
+Nprop[SEM=<Violet>] -> 'Violet' | 'violet' | 'Professeur' 'Violet' | 'professeur' 'violet'
+Nprop[SEM=<Pervenche>] -> 'Pervenche' | 'pervenche' | 'Madame' 'Pervenche' | 'madame' 'pervenche'
+Nprop[SEM=<Olive>] -> 'Olive' | 'olive' | 'Docteur' 'Olive' | 'docteur' 'olive'
+Nprop[SEM=<Leblanc>] -> 'Leblanc' | 'leblanc' | 'Madame' 'Leblanc' | 'madame' 'leblanc'
+
+Nh[SEM=<0>] -> '0h' | '0h00' | '00h' | '00h00'
+Nh[SEM=<1>] -> '1h' | '1h00' | '01h' | '01h00'
+Nh[SEM=<2>] -> '2h' | '2h00' | '02h' | '02h00'
+Nh[SEM=<3>] -> '3h' | '3h00' | '03h' | '03h00'
+Nh[SEM=<4>] -> '4h' | '4h00' | '04h' | '04h00'
+Nh[SEM=<5>] -> '5h' | '5h00' | '05h' | '05h00'
+Nh[SEM=<6>] -> '6h' | '6h00' | '06h' | '06h00'
+Nh[SEM=<7>] -> '7h' | '7h00' | '07h' | '07h00'
+Nh[SEM=<8>] -> '8h' | '8h00' | '08h' | '08h00'
+Nh[SEM=<9>] -> '9h' | '9h00' | '09h' | '09h00'
 Nh[SEM=<10>] -> '10h' | '10h00'
 Nh[SEM=<11>] -> '11h' | '11h00'
 Nh[SEM=<12>] -> '12h' | '12h00'

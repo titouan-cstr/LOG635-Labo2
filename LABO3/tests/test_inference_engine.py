@@ -12,7 +12,7 @@ def build_scenario():
         "Personne_Piece(Black,Bureau)",
         "HeureCrime(21)",
         "UneHeureApresCrime(22)",
-        "MarqueCou(Black)",
+        "IndiceVictime(Black,MarqueCou)",
         "Arme_Piece(Chandelier,Cuisine)",
         "Arme_Piece(Revolver,Salon)",
         "Arme_Piece(Poignard,Bureau)",
@@ -89,6 +89,30 @@ class TestCrimeInference(unittest.TestCase):
 
     def test_missing_facts_do_not_produce_a_final_conclusion(self):
         self.assertFalse(CrimeInference().get_final_conclusion())
+
+    def test_alternative_weapon_clue_deduces_different_culprit(self):
+        engine = CrimeInference()
+        for fact in (
+            "EstMort(Black)",
+            "Personne_Piece(Black,Salon)",
+            "HeureCrime(20)",
+            "UneHeureApresCrime(21)",
+            "IndiceVictime(Black,PlaieLame)",
+            "Arme_Piece(Poignard,Cuisine)",
+            "EstVivant(Rose)",
+            "Personne_Piece_Heure(Rose,Salon,20)",
+            "Personne_Piece_Heure(Rose,Cuisine,21)",
+        ):
+            engine.add_clause(fact)
+
+        self.assertEqual(str(engine.get_crime_weapon()), "Poignard")
+        self.assertEqual(str(engine.get_crime_method()), "CoupLame")
+        self.assertEqual(str(engine.get_culprit()), "Rose")
+        self.assertEqual(
+            engine.get_final_conclusion(),
+            "Mademoiselle Rose a tué Monsieur Black dans le salon "
+            "avec un poignard à 20h",
+        )
 
 
 if __name__ == "__main__":

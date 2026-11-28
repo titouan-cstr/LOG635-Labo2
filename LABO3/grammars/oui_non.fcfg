@@ -1,0 +1,9 @@
+%start S
+
+# Grammaire : réponses fermées Oui / Non (Critères #3.2 et #8)
+S[SEM=<Reponse(Oui)>] -> Oui
+S[SEM=<Reponse(Non)>] -> Non
+
+Oui -> 'oui' | 'Oui' | '1'
+Non -> 'non' | 'Non' | '2'
+

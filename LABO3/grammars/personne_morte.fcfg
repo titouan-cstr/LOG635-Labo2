@@ -1,13 +1,15 @@
 %start S
 
+# Grammaire : statut décédé d'une personne -> EstMort(Personne)
 S[SEM=<EstMort(?vp)>] -> VP[SEM=?vp]
-VP[SEM=?n] -> N[SEM=?n] V AD
-N[SEM=?np] -> Nprop[SEM=?np]
+VP[SEM=?n] -> Nprop[SEM=?n] V AD
 V -> 'est'
 AD -> 'mort' | 'morte'
 
-Nprop[SEM=<Mustard>] -> 'Mustard'
-Nprop[SEM=<Peacock>] -> 'Peacock'
-Nprop[SEM=<Scarlet>] -> 'Scarlet'
-Nprop[SEM=<Plum>] -> 'Plum'
-Nprop[SEM=<White>] -> 'White'
+Nprop[SEM=<Black>] -> 'Black' | 'black' | 'Monsieur' 'Black' | 'monsieur' 'black'
+Nprop[SEM=<Moutarde>] -> 'Moutarde' | 'moutarde' | 'Colonel' 'Moutarde' | 'colonel' 'moutarde'
+Nprop[SEM=<Rose>] -> 'Rose' | 'rose' | 'Mademoiselle' 'Rose' | 'mademoiselle' 'rose'
+Nprop[SEM=<Violet>] -> 'Violet' | 'violet' | 'Professeur' 'Violet' | 'professeur' 'violet'
+Nprop[SEM=<Pervenche>] -> 'Pervenche' | 'pervenche' | 'Madame' 'Pervenche' | 'madame' 'pervenche'
+Nprop[SEM=<Olive>] -> 'Olive' | 'olive' | 'Docteur' 'Olive' | 'docteur' 'olive'
+Nprop[SEM=<Leblanc>] -> 'Leblanc' | 'leblanc' | 'Madame' 'Leblanc' | 'madame' 'leblanc'

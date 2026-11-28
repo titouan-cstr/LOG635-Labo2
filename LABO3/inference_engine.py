@@ -56,9 +56,9 @@ class CrimeInference:
         # p. ex.: Mustard est la victime
         self.victim_clause = 'Victime({})'
 
-        # paramètre 1 : personne
-        # p. ex.: Mustard a des marques au cou
-        self.body_mark_clause = 'MarqueCou({})'
+        # paramètre 1 : personne; paramètre 2 : indice médico-légal
+        # p. ex.: Black a une plaie par lame -> IndiceVictime(Black, PlaieLame)
+        self.victim_clue_clause = 'IndiceVictime({}, {})'
 
         # paramètre 1 : piece; paramètre 2 : piece
         self.room_different_clause = 'PieceDifferente({},{})'
@@ -100,10 +100,19 @@ class CrimeInference:
             # Mustar est une personne = Personne(Mustard)
             self.clauses.append(expr(self.personne_clause.format(person)))
 
-        # Connaissances de base propres au scénario : les marques au cou
-        # indiquent un étranglement, causé ici par la Corde.
-        self.clauses.append(expr('Arme_Methode(Corde,Etranglement)'))
-        self.clauses.append(expr('Indice_Methode(MarqueCou,Etranglement)'))
+        # Connaissances de base : associe chaque indice médico-légal à une méthode
+        # et à une arme correspondante (une par arme du manoir).
+        weapon_clues = [
+            ("Corde", "Etranglement", "MarqueCou"),
+            ("Poignard", "CoupLame", "PlaieLame"),
+            ("Revolver", "CoupFeu", "ImpactBalle"),
+            ("Chandelier", "CoupChandelier", "TraceCire"),
+            ("Cle", "CoupCle", "TraceGraisse"),
+            ("Matraque", "CoupMatraque", "Hematome"),
+        ]
+        for weapon, method, clue in weapon_clues:
+            self.clauses.append(expr(f"Arme_Methode({weapon},{method})"))
+            self.clauses.append(expr(f"Indice_Methode({clue},{method})"))
     
     # Expressions dans la logique du premier ordre permettant de déduire les caractéristiques du meurtre
     def inference_rules(self):
@@ -113,7 +122,7 @@ class CrimeInference:
         # L'indice et la méthode permettent d'inférer l'arme sans prendre
         # automatiquement toutes les armes présentes dans la pièce du crime.
         self.clauses.append(expr(
-            'EstMort(x) & MarqueCou(x) & Indice_Methode(MarqueCou,m) & Arme_Methode(a,m) ==> ArmeCrime(a)'))
+            'EstMort(x) & IndiceVictime(x,i) & Indice_Methode(i,m) & Arme_Methode(a,m) ==> ArmeCrime(a)'))
         self.clauses.append(expr('ArmeCrime(a) & Arme_Methode(a,m) ==> MethodeCrime(m)'))
 
         # Si la personne est morte alors elle est la victime et ce n'est pas un suicide

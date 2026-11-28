@@ -1,17 +1,22 @@
 %start S
 
-S[SEM=<MarqueCou(?vp)>] -> VP[SEM=?vp]
-VP[SEM=?n] -> N[SEM=?n] V Det Nmarque P Ncou
-N[SEM=?np] -> Nprop[SEM=?np]
-V -> 'a'
-Det -> 'des' | 'une'
-P -> 'au'
-AD -> 'mort' | 'morte'
-Nmarque -> 'marques' | 'marque'
-Ncou -> 'cou'
+# Grammaire : indices médico-légaux sur la victime -> IndiceVictime(Personne, Indice)
+S[SEM=<IndiceVictime(?n,?i)>] -> Nprop[SEM=?n] V Det Nindice[SEM=?i]
 
-Nprop[SEM=<Mustard>] -> 'Mustard'
-Nprop[SEM=<Peacock>] -> 'Peacock'
-Nprop[SEM=<Scarlet>] -> 'Scarlet'
-Nprop[SEM=<Plum>] -> 'Plum'
-Nprop[SEM=<White>] -> 'White'
+V -> 'a' | 'porte'
+Det -> 'des' | 'une' | 'un'
+
+Nindice[SEM=<MarqueCou>] -> 'marques' 'au' 'cou' | 'marque' 'au' 'cou'
+Nindice[SEM=<PlaieLame>] -> 'plaie' 'par' 'lame' | 'plaies' 'par' 'lame'
+Nindice[SEM=<ImpactBalle>] -> 'impact' 'de' 'balle' | 'impacts' 'de' 'balle'
+Nindice[SEM=<TraceCire>] -> 'traces' 'de' 'cire' | 'trace' 'de' 'cire'
+Nindice[SEM=<TraceGraisse>] -> 'traces' 'de' 'graisse' | 'trace' 'de' 'graisse'
+Nindice[SEM=<Hematome>] -> 'hematome' | 'hématome' | 'hematomes' | 'hématomes'
+
+Nprop[SEM=<Black>] -> 'Black' | 'black' | 'Monsieur' 'Black' | 'monsieur' 'black'
+Nprop[SEM=<Moutarde>] -> 'Moutarde' | 'moutarde' | 'Colonel' 'Moutarde' | 'colonel' 'moutarde'
+Nprop[SEM=<Rose>] -> 'Rose' | 'rose' | 'Mademoiselle' 'Rose' | 'mademoiselle' 'rose'
+Nprop[SEM=<Violet>] -> 'Violet' | 'violet' | 'Professeur' 'Violet' | 'professeur' 'violet'
+Nprop[SEM=<Pervenche>] -> 'Pervenche' | 'pervenche' | 'Madame' 'Pervenche' | 'madame' 'pervenche'
+Nprop[SEM=<Olive>] -> 'Olive' | 'olive' | 'Docteur' 'Olive' | 'docteur' 'olive'
+Nprop[SEM=<Leblanc>] -> 'Leblanc' | 'leblanc' | 'Madame' 'Leblanc' | 'madame' 'leblanc'
