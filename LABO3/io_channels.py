@@ -1,5 +1,5 @@
-import msvcrt
 import os
+import sys
 
 import speech_recognition as sr
 from gtts import gTTS
@@ -17,7 +17,7 @@ KEY_LEFT = "LEFT"
 KEY_RIGHT = "RIGHT"
 KEY_ESC = "ESC"
 
-VOICE_TRIGGERS = ("v")
+VOICE_TRIGGERS = ("v",)
 
 
 def info(text):
@@ -51,12 +51,29 @@ def listen():
     return text
 
 def read_key():
-    """Attend une touche et retourne son code"""
-    char = msvcrt.getwch()
-    # Les flèches sont en 2 caractères. Préfixe + code
-    if char in ("\x00", "\xe0"):
-        code = msvcrt.getwch()
-        return {"H": KEY_UP, "P": KEY_DOWN, "K": KEY_LEFT, "M": KEY_RIGHT}.get(code, "")
+    """Attend une touche et retourne son code (Windows, macOS et Linux)"""
+    if os.name == "nt":
+        import msvcrt
+        char = msvcrt.getwch()
+        # Pour Windows, flèches sont en 2 caractères. Préfixe + code
+        if char in ("\x00", "\xe0"):
+            code = msvcrt.getwch()
+            return {"H": KEY_UP, "P": KEY_DOWN, "K": KEY_LEFT, "M": KEY_RIGHT}.get(code, "")
+    else:
+        import termios
+        import tty
+        # Pour  macOS/Linux,  on passe le terminal en mode brut pour lire une seule touche
+        fd = sys.stdin.fileno()
+        old_settings = termios.tcgetattr(fd)
+        try:
+            tty.setraw(fd)
+            char = sys.stdin.read(1)
+            # Les flèches en 3 caractères
+            if char == "\x1b":
+                code = sys.stdin.read(2)
+                return {"[A": KEY_UP, "[B": KEY_DOWN, "[D": KEY_LEFT, "[C": KEY_RIGHT}.get(code, KEY_ESC)
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
     if char == "\x03":  # Ctrl+C
         raise KeyboardInterrupt
     if char == "\x1b":
