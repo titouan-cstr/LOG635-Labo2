@@ -1,11 +1,11 @@
-# Entités du jeu (identifiants sans accents ni espaces pour la logique FOL et NLTK)
+# Noms sans accents ni espaces pour la logique et NLTK
 VICTIM = "Black"
 PERSONS = ["Moutarde", "Rose", "Violet", "Pervenche", "Olive", "Leblanc"]
 ALL_PERSONS = PERSONS + [VICTIM]
 WEAPONS = ["Corde", "Poignard", "Revolver", "Chandelier", "Cle", "Matraque"]
 ROOMS = ["Cuisine", "Salon", "Bureau", "Chambre", "Cave", "Veranda"]
 
-# Noms complets pour l'affichage console et la synthèse vocale
+# Noms complets pour l'écran et la voix
 DISPLAY_NAMES = {
     "Black": "Monsieur Black",
     "Moutarde": "Colonel Moutarde",

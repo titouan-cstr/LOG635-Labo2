@@ -1,3 +1,5 @@
-ntlk
+nltk
 gTTS
 playsound3
+SpeechRecognition
+PyAudio
